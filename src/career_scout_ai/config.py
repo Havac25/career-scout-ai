@@ -3,6 +3,7 @@ from pathlib import Path
 from pydantic_settings import BaseSettings
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_OPENROUTER_MODEL = "google/gemini-3-flash-preview"
 
 
 class AppConfig(BaseSettings):
@@ -20,7 +21,7 @@ class AppConfig(BaseSettings):
 
     # OpenRouter (cloud LLM)
     openrouter_api_key: str = ""
-    openrouter_model: str = "google/gemini-2.5-flash"
+    openrouter_model: str = DEFAULT_OPENROUTER_MODEL
     openrouter_timeout: int = 60
 
     # Scoring

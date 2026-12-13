@@ -71,8 +71,9 @@ def sample_offers(db_session: Session) -> list[JobListing]:
 
 
 @pytest.fixture
-def config(tmp_path) -> AppConfig:
+def config(tmp_path, monkeypatch) -> AppConfig:
     """Create config with temp agents dir and profile."""
+    monkeypatch.delenv("OPENROUTER_MODEL", raising=False)
     agents_dir = tmp_path / "agents"
     agents_dir.mkdir()
     (agents_dir / "best_recommendations.md").write_text(
@@ -86,7 +87,7 @@ def config(tmp_path) -> AppConfig:
         agents_dir=agents_dir,
         profile_path=profile_path,
         openrouter_api_key="test-key",
-        openrouter_model="google/gemini-2.5-flash-preview-05-20",
+        _env_file=None,
     )
 
 
@@ -207,6 +208,8 @@ class TestScoreNewOffers:
         scores = db_session.query(AgentScore).all()
         assert len(scores) == 2
         assert all(s.score == 0.85 for s in scores)
+        assert all(s.summary == "Strong ML fit" for s in scores)
+        assert all(s.model_name == "google/gemini-3-flash-preview" for s in scores)
 
     def test_skips_when_client_unavailable(
         self, db_session: Session, sample_offers, config

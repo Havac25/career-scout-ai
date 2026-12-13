@@ -13,7 +13,6 @@ AUTH_URL = f"{OPENROUTER_BASE_URL}/auth/key"
 def client() -> OpenRouterClient:
     return OpenRouterClient(
         api_key="test-api-key",
-        model="google/gemini-2.5-flash-preview-05-20",
         timeout=30,
         max_retries=2,
     )
@@ -82,6 +81,11 @@ class TestScoreOffer:
         assert result is not None
         assert result.score == 0.72
         assert result.summary == "Strong ML engineering role."
+        request = json.loads(httpx_mock.get_request().content)
+        assert request["model"] == "google/gemini-3-flash-preview"
+        assert request["response_format"]["type"] == "json_schema"
+        assert request["response_format"]["json_schema"]["strict"] is True
+        assert request["plugins"] == [{"id": "response-healing"}]
 
     def test_retries_on_server_error(self, client: OpenRouterClient, httpx_mock):
         httpx_mock.add_response(url=COMPLETIONS_URL, method="POST", status_code=500)
