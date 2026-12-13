@@ -4,6 +4,7 @@ import time
 
 import httpx
 
+from career_scout_ai.config import DEFAULT_OPENROUTER_MODEL
 from career_scout_ai.llm import ScoringResult
 
 logger = logging.getLogger(__name__)
@@ -40,7 +41,7 @@ class OpenRouterClient:
     def __init__(
         self,
         api_key: str,
-        model: str = "google/gemini-2.5-flash",
+        model: str = DEFAULT_OPENROUTER_MODEL,
         timeout: int = 60,
         max_retries: int = 3,
     ) -> None:
